@@ -28,6 +28,8 @@ This is the host-neutral contract for Codex agent-harness sprints. It preserves 
 }
 ```
 
+`status` stays `running` until the sprint ends. The main agent then sets it to `done` (evaluation passed) or `blocked` (failed, stopped, or abandoned).
+
 ## sprint-plan.md
 
 ```markdown

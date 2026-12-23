@@ -1,0 +1,33 @@
+{
+  "description": "Blocks git push while a /sprint run is in progress. Never put two backslashes in a row in the decoded command: Git Bash on Windows collapses them.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git *)",
+            "shell": "bash",
+            "command": "q=\"'\"; w=\"([^ \\\"$q]|\\\"[^\\\"]*\\\"|$q[^$q]*$q)+\"; grep -Eo '\"command\" *: *\"([^\"\\]|[\\].)*\"' | sed 's/^\"command\" *: *\"//; s/\"$//; s|[\\][\\][\\]n| |g; s|[\\][\\] |_|g; s|[\\][\\]|/|g; s/[\\][nr]/;/g; s/[\\]t/ /g; s/[\\]\"/\"/g' | grep -Eq \"(^|[;&|({!=\\`\\\"$q]) *(([A-Za-z_][A-Za-z0-9_]*=$w|sudo|env|command|exec|time|nohup|if|elif|while|until|then|do|else|timeout +[^ ]+) +)*([^ ;&|\\\"$q]*/)?git([.]exe)?( +(-[Cc]|--git-dir|--work-tree|--namespace) +$w| +-$w)* +push([^[:alnum:]_-]|\\$)\" || exit 0; grep -Eqs '\"status\" *: *\"running\"' .sprint/*/sprint-meta.json \"$CLAUDE_PROJECT_DIR\"/.sprint/*/sprint-meta.json || exit 0; echo 'Sprint in progress. Complete the sprint (eval must PASS) before pushing. If the sprint was abandoned, set \"status\" to \"blocked\" in its .sprint/*/sprint-meta.json.' >&2; exit 2",
+            "timeout": 10,
+            "statusMessage": "Checking sprint push guard"
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "PowerShell(git *)",
+            "shell": "bash",
+            "command": "q=\"'\"; w=\"([^ \\\"$q]|\\\"[^\\\"]*\\\"|$q[^$q]*$q)+\"; grep -Eo '\"command\" *: *\"([^\"\\]|[\\].)*\"' | sed 's/^\"command\" *: *\"//; s/\"$//; s|[\\][\\][\\]n| |g; s|[\\][\\] |_|g; s|[\\][\\]|/|g; s/[\\][nr]/;/g; s/[\\]t/ /g; s/[\\]\"/\"/g' | grep -Eq \"(^|[;&|({!=\\`\\\"$q]) *(([A-Za-z_][A-Za-z0-9_]*=$w|sudo|env|command|exec|time|nohup|if|elif|while|until|then|do|else|timeout +[^ ]+) +)*([^ ;&|\\\"$q]*/)?git([.]exe)?( +(-[Cc]|--git-dir|--work-tree|--namespace) +$w| +-$w)* +push([^[:alnum:]_-]|\\$)\" || exit 0; grep -Eqs '\"status\" *: *\"running\"' .sprint/*/sprint-meta.json \"$CLAUDE_PROJECT_DIR\"/.sprint/*/sprint-meta.json || exit 0; echo 'Sprint in progress. Complete the sprint (eval must PASS) before pushing. If the sprint was abandoned, set \"status\" to \"blocked\" in its .sprint/*/sprint-meta.json.' >&2; exit 2",
+            "timeout": 10,
+            "statusMessage": "Checking sprint push guard"
+          }
+        ]
+      }
+    ]
+  }
+}

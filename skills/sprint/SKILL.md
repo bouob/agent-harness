@@ -10,14 +10,6 @@ description: >
   Do NOT use for: single-file edits, quick bug fixes, or tasks completable in one context window.
 allowed-tools: Read, Write, Bash, Glob, Grep, Agent, Workflow, TodoWrite, TodoRead, AskUserQuestion
 argument-hint: "[auto] [product spec — 1 to 4 sentences describing what to build]"
-hooks:
-  - event: PreToolUse
-    matcher: Bash
-    prompt: |
-      Check if this Bash command is a git push variant (git push, git push --force, git push -f).
-      Also check if any file matching the glob `.sprint/*/sprint-meta.json` contains `"status": "running"`.
-      If BOTH conditions are true: BLOCK with message "Sprint in progress. Complete the sprint (eval must PASS) before pushing."
-      Otherwise: ALLOW
 ---
 
 # /sprint — Autonomous Multi-Agent Sprint
@@ -659,7 +651,8 @@ for report detail.
 
 The terminal `status` write is always done **here, by the main session**
 — never by a workflow agent. While `status` is `"running"`, the
-PreToolUse hook blocks `git push`; this wrap-up is what unblocks it.
+plugin's PreToolUse hook (`hooks/hooks.json`) blocks `git push`, also inside
+subagents and workflow agents; this wrap-up is what unblocks it.
 
 ---
 

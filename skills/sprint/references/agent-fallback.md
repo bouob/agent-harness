@@ -59,7 +59,7 @@ After writing the file, output exactly: PLANNER DONE
 Wait for the subagent to complete before proceeding.
 
 Read `{workspace}/sprint-plan.md`. Verify it exists and contains both `parallel_batch` and `sequential_tasks` sections.
-If the file is missing or malformed: stop and report to user — do not continue with a broken plan.
+If the file is missing or malformed: set `status` to `"blocked"` in `{workspace}/sprint-meta.json`, then stop and report to user — do not continue with a broken plan.
 
 Then RETURN to SKILL.md Phase 3 (Plan Checkpoint) before Phase 3 below:
 - **Approve** → continue to Phase 3 below.
