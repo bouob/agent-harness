@@ -107,6 +107,8 @@ If any criterion fails and the retry is small, run one retry pass. If the failur
 
 ## Step 6 - Finish
 
+Whenever the sprint ends, including an early stop, set `status` in `sprint-meta.json` to `done` if the evaluation passed, otherwise to `blocked`. While it is `running`, the push guard blocks `git push`.
+
 Summarize:
 
 - What changed

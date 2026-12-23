@@ -80,6 +80,10 @@ API 都能跑，不會撞到模型權限錯誤。
 | `/harness-engineering [任務\|問題]` | 多代理人 harness 框架：規劃、執行、設計審查、模型路由或診斷 harness 失敗 |
 | `/agent-harness:init` | 互動式 wizard，詢問你能使用哪些 Claude 模型，並寫入 `~/.claude/agent-harness.json`，讓 `/sprint` 知道如何路由 Planner / Evaluator / Generator |
 
+Sprint 執行期間，外掛的 hook 會擋下該專案的 `git push`，子代理也一樣。如果是
+沒跑完的舊 sprint 擋住你，把它的 `.sprint/<ts>/sprint-meta.json` 裡的 `status`
+改成 `"blocked"` 即可。
+
 ## 設定
 
 沒有 config 檔時，`/sprint` 會把所有 reasoning 角色都用 Sonnet + `medium`

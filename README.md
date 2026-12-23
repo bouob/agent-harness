@@ -85,6 +85,10 @@ the checkpoint applies on both backends.
 | `/harness-engineering [task\|question]` | Multi-agent harness framework: plan, execute, design-review, route, or diagnose harness failures |
 | `/agent-harness:init` | Interactive wizard that asks which Claude models you can use and writes `~/.claude/agent-harness.json` so `/sprint` knows how to route Planner / Evaluator / Generator |
 
+While a sprint is running, a plugin hook blocks `git push` in that project,
+including from subagents. If an old, unfinished sprint still blocks you, set
+`status` to `"blocked"` in its `.sprint/<ts>/sprint-meta.json`.
+
 ## Configuration
 
 Without a config file, `/sprint` uses Sonnet at `medium` effort for every
