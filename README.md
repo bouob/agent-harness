@@ -94,7 +94,7 @@ including from subagents. If an old, unfinished sprint still blocks you, set
 Without a config file, `/sprint` uses Sonnet at `medium` effort for every
 reasoning role (and `low` for `collect`), which is a safe default across
 subscription tiers and API plans. The wizard lets users with Opus access
-upgrade Planner quality (Opus at `high` effort) or choose lower-cost routing.
+upgrade Planner quality (Opus at `xhigh` effort) or choose lower-cost routing.
 
 Config files (first existing file wins per field):
 
@@ -103,32 +103,36 @@ Config files (first existing file wins per field):
 
 Each role accepts a `model` (`fable` / `mythos` / `opus` / `sonnet` / `haiku`)
 and an `effort` (`low` / `medium` / `high` / `xhigh` / `max`). On the workflow
-backend, effort is passed as a native `effort` opt on `agent()`. On the
-Agent-tool fallback backend, the `Agent` tool does not accept `effort`, so it
-is injected as a prompt-level keyword (`Think.`, `Think hard.`, `Think
-harder.`, `Ultrathink.`) at the top of each subagent prompt.
+backend, effort is passed as a native `effort` opt on `agent()`. The
+Agent-tool fallback backend puts a phrase (`Think.`, `Think hard.`, `Think
+harder.`, `Ultrathink.`) at the top of the subagent prompt instead; `low` and
+`haiku` get none. Claude Code reads phrases like `Think hard.` as ordinary
+text, so effort is mostly a hint on that backend.
 
-Effort range is **per-model**: `haiku` takes no effort; `sonnet` / `opus` /
-`fable` / `mythos` all accept the full ladder (Sonnet gained `xhigh` with
-Sonnet 5). An out-of-range value is clamped down to the model's nearest valid
-level.
+Effort range is **per-model**: `sonnet` / `opus` / `fable` / `mythos` accept
+the full ladder (Sonnet gained `xhigh` with Sonnet 5). `/sprint` never sends
+effort to `haiku`, even on versions that support it. An out-of-range value is
+clamped down to the model's nearest valid level.
 `ultracode` is not an effort level (it is the Workflow opt-in keyword); `max` is
 the ceiling.
 
 Model notes:
 
-- **`fable`** (Claude Fable 5): adaptive thinking makes the effort keyword
-  advisory; pricing is ~2× Opus 5 ($10/$50 vs $5/$25 per Mtok); restricted
-  topics silently fall back to Opus 5.
-- **`mythos`** (Mythos 5): restricted to Project Glasswing accounts, and not
-  in Claude Code's documented model value set (`sonnet` / `opus` / `haiku` /
-  `fable`) — without access the spawn may be rejected at parameter validation.
+- **`fable`**: lists at about twice the price of Opus
+  ([pricing](https://platform.claude.com/docs/en/about-claude/pricing)).
+  Requests flagged by its safety classifiers, most often cybersecurity or
+  biology, can
+  [re-run on another model](https://code.claude.com/docs/en/model-config#automatic-model-fallback).
+- **`mythos`**: limited availability, and not one of Claude Code's documented
+  subagent model aliases (`sonnet` / `opus` / `haiku` / `fable`) — without access the spawn
+  may be rejected at parameter validation.
 - **Scope**: the config routes subagents only — the orchestrator (main
-  session) model is whatever you pick via `/model`; Fable 5's 1M context
-  makes it a good orchestrator for large sprints.
-- **`CLAUDE_CODE_SUBAGENT_MODEL`**: if set, this env var silently overrides
-  every model the routing passes (it sits first in Claude Code's resolution
-  chain). Unset it when using agent-harness routing.
+  session) model is whatever you pick via `/model`.
+- **`CLAUDE_CODE_SUBAGENT_MODEL`**: on Claude Code v2.1.251+ this env var is
+  only a default, so the routed models win. Adding
+  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` (v2.1.257+) forces one model onto
+  every subagent and disables the routing. Before v2.1.251 the first variable alone did
+  that.
 
 Schema: `skills/sprint/references/config-schema.md`.
 
@@ -151,10 +155,10 @@ Sonnet at `high`:
 The Planner is the single highest-leverage call, so it gets the strongest
 model + effort; Generators are the volume, so they get a capable model at a
 high reasoning level (this is the dominant cost driver — drop `write` to
-`medium` for prose-heavy sprints to save). Users with Claude Fable 5 access
-can pick the `frontier` preset, which routes the Planner to `fable` + `high`
-(1M context for whole-spec decomposition, ~2× the Opus planner cost) and
-keeps every other role identical to `full-access`.
+`medium` for prose-heavy sprints to save). Users with Claude Fable access can
+pick the `frontier` preset, which routes the Planner to `fable` + `high`
+(about twice the Opus planner's list price) and keeps every other role
+identical to `full-access`.
 
 ## Requirements
 
@@ -296,15 +300,8 @@ inherit-mode routing for the current run.
 
 ## Version History
 
-| Version | Scope | Status |
-|---------|-------|--------|
-| v0.2.0 | Claude Code only, initial release | Released |
-| v0.3.x -> v0.5.x | Multi-host experiment with older Codex / Auggie adapters | Reverted |
-| v0.6.0 | Claude Code-only simplification, schema v3 for Claude routing | Released |
-| v2.2.1 | Dual-host package with separate Codex adapter | Released |
-| v2.3.0 | Per-role reasoning effort (low/medium/high/xhigh/max) for Claude, schema v4 | Released |
-| v2.5.0 | Workflow-backed sprint orchestration, `fable` (Claude Fable 5) routing, `frontier` preset | Released |
-| v2.6.0 | Plan checkpoint: approve / edit / replan the Planner's plan before Generators launch (`auto` skips) | Current |
+See [CHANGELOG.md](./CHANGELOG.md) and the
+[releases](https://github.com/bouob/agent-harness/releases).
 
 Codex support is intentionally separate from the Claude `/sprint` runtime. The
 Codex adapter keeps its own config files, skills, and hooks rather than mixing
