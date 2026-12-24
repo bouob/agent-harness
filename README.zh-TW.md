@@ -88,7 +88,7 @@ Sprint 執行期間，外掛的 hook 會擋下該專案的 `git push`，子代�
 
 沒有 config 檔時，`/sprint` 會把所有 reasoning 角色都用 Sonnet + `medium`
 effort（`collect` 用 `low`），這是任何訂閱方案與 API 都能跑的安全預設。
-Wizard 讓有 Opus 權限的使用者把 Planner 升級成 Opus + `high` effort，
+Wizard 讓有 Opus 權限的使用者把 Planner 升級成 Opus + `xhigh` effort，
 也能在特定任務壓低成本。
 
 設定檔（每個欄位以先找到的檔案為準）：
@@ -98,29 +98,32 @@ Wizard 讓有 Opus 權限的使用者把 Planner 升級成 Opus + `high` effort�
 
 每個角色接受 `model`（`fable` / `mythos` / `opus` / `sonnet` / `haiku`）與
 `effort`（`low` / `medium` / `high` / `xhigh` / `max`）。workflow 後端把
-effort 以原生 `effort` 參數傳給 `agent()`；Agent-tool fallback 後端因
-`Agent` 工具不接受 `effort`，改以 prompt-level keyword（`Think.`、
-`Think hard.`、`Think harder.`、`Ultrathink.`）注入 subagent prompt 開頭。
+effort 以原生 `effort` 參數傳給 `agent()`；Agent-tool fallback 後端則在
+subagent prompt 開頭加上 `Think.`、`Think hard.`、`Think harder.` 或
+`Ultrathink.`。Claude Code 把 `Think hard.` 這類字句當成一般文字，所以在這個
+後端 effort 只有提示作用。
 
-Effort 範圍**依模型而異**：`haiku` 不吃 effort；`sonnet` / `opus` / `fable` /
-`mythos` 皆支援完整階梯（Sonnet 自 Sonnet 5 起支援 `xhigh`）。超出範圍的值會向下
-clamp 到該模型最近的合法等級。`ultracode` 不是 effort 等級（它是
+Effort 範圍**依模型而異**：`sonnet` / `opus` / `fable` / `mythos` 皆支援完整
+階梯（Sonnet 自 Sonnet 5 起支援 `xhigh`）。`/sprint` 一律不傳 effort 給
+`haiku`，即使該版本支援。超出範圍的值會向下 clamp 到該模型最近的合法等級。
+`ultracode` 不是 effort 等級（它是
 Workflow opt-in 關鍵字）；`max` 是上限。
 
 模型注意事項：
 
-- **`fable`**（Claude Fable 5）：採 adaptive thinking，effort keyword 對它
-  僅供參考；定價約為 Opus 5 的 2 倍（$10/$50 對 $5/$25 per Mtok）；受限主題會
-  靜默 fallback 到 Opus 5。
-- **`mythos`**（Mythos 5）：受 Project Glasswing 限制，且不在 Claude Code
-  文件記載的模型值集（`sonnet` / `opus` / `haiku` / `fable`）內——無權限時
-  spawn 可能在參數驗證層就被拒絕。
+- **`fable`**：定價約為 Opus 的兩倍
+  （[官方價格](https://platform.claude.com/docs/en/about-claude/pricing)）。被安全分類器
+  攔下的請求（多半是資安或生物主題）可能會
+  [改用其他模型重跑](https://code.claude.com/docs/en/model-config#automatic-model-fallback)。
+- **`mythos`**：僅限部分帳號使用，也不在 Claude Code 文件列出的別名
+  （`sonnet` / `opus` / `haiku` / `fable`）內——無權限時 spawn 可能在參數
+  驗證層就被拒絕。
 - **範圍**：此 config 只路由 subagents——orchestrator（主對話）模型由
-  `/model` 決定；Fable 5 的 1M context 很適合拿來當大型 sprint 的
-  orchestrator。
-- **`CLAUDE_CODE_SUBAGENT_MODEL`**：若有設定這個環境變數，它會靜默蓋掉
-  路由傳入的所有模型（它在 Claude Code 解析鏈的第一位）。使用
-  agent-harness 路由時請先取消設定。
+  `/model` 決定。
+- **`CLAUDE_CODE_SUBAGENT_MODEL`**：Claude Code v2.1.251 起，這個環境變數只是
+  預設值，路由指定的模型優先。再加上 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`
+  才會強制所有 subagent 用同一個模型，路由也會因此失效。v2.1.251 之前，
+  只設前者就會蓋掉路由。
 
 Schema：`skills/sprint/references/config-schema.md`。
 
@@ -141,9 +144,9 @@ Schema：`skills/sprint/references/config-schema.md`。
 
 Planner 是整輪槓桿最大的單一呼叫，所以給最強的模型 + effort；Generator 是用量
 主體，給有能力的模型搭配高 reasoning（這是主要成本來源——prose-heavy 的 sprint
-可把 `write` 降回 `medium` 省成本）。有 Claude Fable 5 權限的使用者可改選
-`frontier` preset：Planner 路由為 `fable` + `high`（1M context 適合整份 spec
-分解，成本約為 Opus planner 的 2 倍），其餘角色與 `full-access` 相同。
+可把 `write` 降回 `medium` 省成本）。有 Claude Fable 權限的使用者可改選
+`frontier` preset：Planner 路由為 `fable` + `high`（定價約為 Opus planner 的
+兩倍），其餘角色與 `full-access` 相同。
 
 ## 需求
 
@@ -282,15 +285,8 @@ $agent-harness:agent-harness-sprint <approved plan>
 
 ## 版本歷史
 
-| 版本 | 範圍 | 狀態 |
-|------|------|------|
-| v0.2.0 | 僅支援 Claude Code 的初始版本 | 已發布 |
-| v0.3.x -> v0.5.x | 舊版 Codex / Auggie 多平台實驗 | 已回退 |
-| v0.6.0 | 回到 Claude Code 單平台、Claude 路由 schema v3 | 已發布 |
-| v2.2.1 | 雙平台套件，加入獨立的 Codex adapter | 已發布 |
-| v2.3.0 | Claude 端加入每角色 reasoning effort（low/medium/high/xhigh/max），schema v4 | 已發布 |
-| v2.5.0 | Sprint 改用 workflow 後端編排、加入 `fable`（Claude Fable 5）路由與 `frontier` preset | 已發布 |
-| v2.6.0 | 計畫 checkpoint：Generators 動工前核准 / 修改 / 重規劃 Planner 的計畫（`auto` 跳過） | 目前版本 |
+見 [CHANGELOG.md](./CHANGELOG.md) 與
+[releases](https://github.com/bouob/agent-harness/releases)。
 
 Codex 支援刻意與 Claude `/sprint` runtime 分離。Codex adapter 維持自己的
 設定檔、skills 與 hooks，不把 Claude 與 Codex 的引擎路由混在同一套 schema 內。
