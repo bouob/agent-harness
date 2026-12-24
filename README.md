@@ -105,9 +105,9 @@ Each role accepts a `model` (`fable` / `mythos` / `opus` / `sonnet` / `haiku`)
 and an `effort` (`low` / `medium` / `high` / `xhigh` / `max`). On the workflow
 backend, effort is passed as a native `effort` opt on `agent()`. The
 Agent-tool fallback backend puts a phrase (`Think.`, `Think hard.`, `Think
-harder.`, `Ultrathink.`) at the top of each subagent prompt instead. Claude
-Code reads phrases like `Think hard.` as ordinary text, so effort is only a
-hint on that backend.
+harder.`, `Ultrathink.`) at the top of the subagent prompt instead; `low` and
+`haiku` get none. Claude Code reads phrases like `Think hard.` as ordinary
+text, so effort is mostly a hint on that backend.
 
 Effort range is **per-model**: `sonnet` / `opus` / `fable` / `mythos` accept
 the full ladder (Sonnet gained `xhigh` with Sonnet 5). `/sprint` never sends
@@ -124,14 +124,14 @@ Model notes:
   biology, can
   [re-run on another model](https://code.claude.com/docs/en/model-config#automatic-model-fallback).
 - **`mythos`**: limited availability, and not one of Claude Code's documented
-  aliases (`sonnet` / `opus` / `haiku` / `fable`) — without access the spawn
+  subagent model aliases (`sonnet` / `opus` / `haiku` / `fable`) — without access the spawn
   may be rejected at parameter validation.
 - **Scope**: the config routes subagents only — the orchestrator (main
   session) model is whatever you pick via `/model`.
 - **`CLAUDE_CODE_SUBAGENT_MODEL`**: on Claude Code v2.1.251+ this env var is
   only a default, so the routed models win. Adding
-  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` forces one model onto every subagent
-  and disables the routing. Before v2.1.251 the first variable alone did
+  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` (v2.1.257+) forces one model onto
+  every subagent and disables the routing. Before v2.1.251 the first variable alone did
   that.
 
 Schema: `skills/sprint/references/config-schema.md`.

@@ -100,8 +100,8 @@ Wizard 讓有 Opus 權限的使用者把 Planner 升級成 Opus + `xhigh` effort
 `effort`（`low` / `medium` / `high` / `xhigh` / `max`）。workflow 後端把
 effort 以原生 `effort` 參數傳給 `agent()`；Agent-tool fallback 後端則在
 subagent prompt 開頭加上 `Think.`、`Think hard.`、`Think harder.` 或
-`Ultrathink.`。Claude Code 把 `Think hard.` 這類字句當成一般文字，所以在這個
-後端 effort 只有提示作用。
+`Ultrathink.`，`low` 與 `haiku` 則不加。Claude Code 把 `Think hard.` 這類字句
+當成一般文字，所以在這個後端 effort 大多只有提示作用。
 
 Effort 範圍**依模型而異**：`sonnet` / `opus` / `fable` / `mythos` 皆支援完整
 階梯（Sonnet 自 Sonnet 5 起支援 `xhigh`）。`/sprint` 一律不傳 effort 給
@@ -115,14 +115,14 @@ Workflow opt-in 關鍵字）；`max` 是上限。
   （[官方價格](https://platform.claude.com/docs/en/about-claude/pricing)）。被安全分類器
   攔下的請求（多半是資安或生物主題）可能會
   [改用其他模型重跑](https://code.claude.com/docs/en/model-config#automatic-model-fallback)。
-- **`mythos`**：僅限部分帳號使用，也不在 Claude Code 文件列出的別名
+- **`mythos`**：僅限部分帳號使用，也不在 Claude Code 文件列出的 subagent 模型別名
   （`sonnet` / `opus` / `haiku` / `fable`）內——無權限時 spawn 可能在參數
   驗證層就被拒絕。
 - **範圍**：此 config 只路由 subagents——orchestrator（主對話）模型由
   `/model` 決定。
 - **`CLAUDE_CODE_SUBAGENT_MODEL`**：Claude Code v2.1.251 起，這個環境變數只是
   預設值，路由指定的模型優先。再加上 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`
-  才會強制所有 subagent 用同一個模型，路由也會因此失效。v2.1.251 之前，
+  （v2.1.257 起）才會強制所有 subagent 用同一個模型，路由也會因此失效。v2.1.251 之前，
   只設前者就會蓋掉路由。
 
 Schema：`skills/sprint/references/config-schema.md`。
