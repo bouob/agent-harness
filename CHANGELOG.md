@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.8.1](https://github.com/bouob/agent-harness/compare/v2.8.0...v2.8.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **agent-harness:** make the sprint push guard block git push ([f015e91](https://github.com/bouob/agent-harness/commit/f015e913dbd13c69d3530bdc668286ad1877935f))
+* **agent-harness:** make the sprint push guard block git push ([50b0f7e](https://github.com/bouob/agent-harness/commit/50b0f7ef80141373177c6676fd8514f94678c649))
+
 ## [2.8.0](https://github.com/bouob/agent-harness/compare/v2.7.0...v2.8.0) (2026-08-03)
 
 
